@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="page-wrap" aria-label="Loading / جار التحميل"><div className="skeleton skeleton-heading"/><div className="product-grid">{[1,2,3,4].map(n=><div key={n} className="skeleton skeleton-product"/>)}</div></div>;}

@@ -1,0 +1,29 @@
+import type { Category, Collection, Currency, GarmentAsset, Outfit, Product, Slot } from './types';
+export const categories: { id: Category; en: string; ar: string; slot: Slot }[] = [
+  { id: 'shirts', en: 'Linen & shirts', ar: 'القمصان والكتان', slot: 'top' }, { id: 'tees', en: 'Oversized tees', ar: 'تيشيرتات واسعة', slot: 'top' }, { id: 'polos', en: 'Premium polos', ar: 'بولو فاخر', slot: 'top' }, { id: 'trousers', en: 'Tailored trousers', ar: 'بناطيل مفصلة', slot: 'bottom' }, { id: 'outerwear', en: 'Outerwear', ar: 'السترات', slot: 'outerwear' }, { id: 'footwear', en: 'Footwear', ar: 'الأحذية', slot: 'footwear' }, { id: 'watches', en: 'Watches', ar: 'الساعات', slot: 'watch' }, { id: 'accessories', en: 'Accessories', ar: 'الإكسسوارات', slot: 'accessory' }, { id: 'traditional', en: 'Modern heritage', ar: 'تراث معاصر', slot: 'traditional' },
+];
+// Explicit merchandising price tiers in each market; these are demo price lists, not exchange rates.
+const tiers: Record<number, Record<Currency, number>> = {
+  129:{AED:129,SAR:139,QAR:129,KWD:10.9,BHD:13.9,OMR:13.9}, 179:{AED:179,SAR:189,QAR:179,KWD:14.9,BHD:18.9,OMR:18.9},
+  249:{AED:249,SAR:269,QAR:249,KWD:20.9,BHD:25.9,OMR:25.9}, 299:{AED:299,SAR:319,QAR:299,KWD:24.9,BHD:30.9,OMR:30.9},
+  399:{AED:399,SAR:419,QAR:399,KWD:33.9,BHD:41.9,OMR:41.9}, 449:{AED:449,SAR:479,QAR:449,KWD:37.9,BHD:46.9,OMR:46.9},
+  599:{AED:599,SAR:639,QAR:599,KWD:49.9,BHD:61.9,OMR:61.9},
+};
+const colors = [ {color:'Sand',ar:'رملي',hex:'#bca78e',stock:12,surcharge:0}, {color:'Ivory',ar:'عاجي',hex:'#e9e4d9',stock:8,surcharge:0}, {color:'Obsidian',ar:'أسود',hex:'#292a29',stock:6,surcharge:0}, {color:'Olive',ar:'زيتوني',hex:'#707161',stock:4,surcharge:0} ];
+const seeds: [string,string,Category,number][] = [
+ ['Signature Linen Shirt','قميص الكتان المميز','shirts',249], ['Essential Oversized Tee','تيشيرت واسع أساسي','tees',129], ['Milano Tailored Trousers','بنطال ميلانو مفصل','trousers',299], ['Desert Suede Sneakers','حذاء رياضي شمواه الصحراء','footwear',399], ['Executive Black Blazer','سترة تنفيذية سوداء','outerwear',599], ['Midnight Chronograph','ساعة كرونوغراف منتصف الليل','watches',449],
+ ['Riviera Knit Polo','بولو ريفييرا المحبوك','polos',249], ['Heritage Kandura','كندورة التراث','traditional',399], ['Dune Linen Trousers','بنطال ديون الكتاني','trousers',299], ['Oxford Cotton Shirt','قميص أكسفورد القطني','shirts',249], ['Sculpted Leather Loafers','حذاء لوفر جلدي','footwear',449], ['Nomad Sunglasses','نظارة نوماد الشمسية','accessories',179],
+ ['Resort Camp Collar Shirt','قميص ريزورت بياقة مفتوحة','shirts',249], ['Heavyweight Cotton Tee','تيشيرت قطن ثقيل','tees',179], ['City Pleated Trousers','بنطال سيتي بطيات','trousers',299], ['Evening Wool Blazer','سترة صوف مسائية','outerwear',599], ['Minimal Leather Sneakers','حذاء رياضي جلدي بسيط','footwear',399], ['Classic Dress Watch','ساعة كلاسيكية','watches',449],
+ ['Silk Touch Polo','بولو بلمسة حريرية','polos',299], ['Eid Edition Thobe','ثوب إصدار العيد','traditional',449], ['Coastal Linen Shirt','قميص كوستال الكتاني','shirts',249], ['Relaxed Pocket Tee','تيشيرت مريح بجيب','tees',129], ['Travel Chino','بنطال تشينو للسفر','trousers',249], ['Suede Driving Shoes','حذاء قيادة شمواه','footwear',399],
+ ['Weekend Overshirt','قميص خارجي لنهاية الأسبوع','outerwear',399], ['Gulf Automatic Watch','ساعة الخليج الأوتوماتيكية','watches',599], ['Signature Leather Belt','حزام جلدي مميز','accessories',179], ['Textured Cotton Polo','بولو قطن مزخرف','polos',249], ['Ramadan Linen Thobe','ثوب رمضان الكتاني','traditional',399], ['Evening Silk Scarf','وشاح حريري مسائي','accessories',179], ['Boxy Studio Tee','تيشيرت ستوديو واسع','tees',179], ['Relaxed Wool Trousers','بنطال صوف مريح','trousers',399],
+];
+export const products: Product[] = seeds.map(([name,ar,category,tier],i) => ({
+ id: `v${String(i+1).padStart(2,'0')}`,name,ar,category,prices:tiers[tier],collection: (category==='traditional'?'Ramadan & Eid':i%3===0?'Modern Heritage':i%3===1?'Essentials':'After Hours') as Collection,
+ occasion:i%3===0?'Weekend':i%3===1?'Everyday':'Evening',variants:colors.map((c,j)=>({...c,stock:i===31&&j===3?0:c.stock})),sizes:['footwear'].includes(category)?['40','41','42','43','44','45']:['watches','accessories'].includes(category)?['One size']:['S','M','L','XL','XXL'],
+ slot:categories.find(c=>c.id===category)!.slot, featured:i<8,garment:true,fabric:category==='shirts'?'100% European flax linen':category==='watches'?'Stainless steel · mineral crystal':category==='footwear'?'Suede upper · rubber sole':'Premium cotton blend',fabricAr:category==='shirts'?'كتان أوروبي ١٠٠٪':category==='watches'?'فولاذ مقاوم للصدأ وزجاج معدني':category==='footwear'?'شمواه ونعل مطاطي':'مزيج قطن فاخر',image:`/products/v${String(i+1).padStart(2,'0')}.svg`,
+}));
+export const getProduct = (id: string) => products.find(p=>p.id===id);
+const look = (id:string,name:string,ids:number[]):Outfit=>({id,name,items:ids.map((n,i)=>({productId:products[n-1].id,variant:i%2,size:products[n-1].sizes.includes('M')?'M':products[n-1].sizes[0]}))});
+export const presets = [look('dubai','Dubai Streetwear',[2,3,4,12]),look('riyadh','Riyadh Business',[10,3,5,11,6]),look('doha','Doha Weekend',[7,9,4,12]),look('evening','Luxury Evening',[1,15,16,11,18]),look('desert','Desert Minimalist',[13,9,24]),look('smart','Smart Casual',[19,23,17,18]),look('summer','Summer Essentials',[21,9,4,12]),look('traditional','Traditional Elegance',[8,11,26])];
+export const presetAr = ['دبي ستريت وير','أناقة أعمال الرياض','عطلة الدوحة','سهرة فاخرة','بساطة الصحراء','أناقة عصرية','أساسيات الصيف','أناقة تقليدية'];
+export const garmentAssets: GarmentAsset[] = categories.map(c=>({slot:c.slot,layer:{bottom:10,footwear:20,top:30,traditional:40,outerwear:50,watch:60,accessory:70}[c.slot],canvas:[400,700],anchor:[200,350],path:`/products/${c.id}.svg`,kind:'illustration'}));

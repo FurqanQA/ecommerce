@@ -1,0 +1,13 @@
+'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Heart, Plus, ScanLine } from 'lucide-react';
+import type { Product } from '@/lib/types';
+import { useStore } from '@/lib/store';
+import { price } from '@/lib/commerce';
+import { ProductArt } from './art';
+import { Price, useLocale, useUI } from './ui';
+export function ProductCard({product:p,index=0}:{product:Product;index?:number}){
+const {t,ar}=useLocale();const ui=useUI();const s=useStore();const [v,setV]=useState(index%3);const wished=s.wishlist.includes(p.id);
+return <article className="product-card"><div className="product-image"><Link href={`/product/${p.id}`} aria-label={ar?p.ar:p.name}><ProductArt productId={p.id} category={p.category} color={p.variants[v].hex}/></Link><span className="product-badge">{index===0?t('THE SIGNATURE','القطعة المميزة'):index<3?t('NEW SEASON','الموسم الجديد'):t('THE EDIT','مختاراتنا')}</span><button className={`product-heart icon-btn ${wished?'active':''}`} aria-label={t('Toggle wishlist','أضف أو أزل من المفضلة')} aria-pressed={wished} onClick={()=>s.toggleWish(p.id)}><Heart size={18} fill={wished?'currentColor':'none'}/></button><div className="product-actions"><button onClick={()=>ui.quick(p.id)}>{t('Quick view','نظرة سريعة')}<Plus size={15}/></button><button className="quick-add-btn" aria-label={t('Quick add, default size','إضافة سريعة، المقاس الافتراضي')} disabled={p.variants[v].stock===0} onClick={()=>{s.add([{productId:p.id,variant:v,size:p.sizes.includes('M')?'M':p.sizes[0]}]);ui.toast(t('Bag updated · default size','تم تحديث الحقيبة · المقاس الافتراضي'));}}><Plus size={16}/></button><Link href={`/studio?product=${p.id}`} aria-label={t('Try on','جرّب الإطلالة')}><ScanLine size={18}/></Link></div><button className="card-add" aria-label={t('Add to bag','أضف إلى الحقيبة')} disabled={p.variants[v].stock===0} onClick={()=>{s.add([{productId:p.id,variant:v,size:p.sizes.includes('M')?'M':p.sizes[0]}]);ui.toast(t('Added to your bag · size M or first available','تمت الإضافة للحقيبة · المقاس الافتراضي'));}}><Plus size={19}/></button></div><div className="product-info"><Link href={`/product/${p.id}`}>{ar?p.ar:p.name}</Link><Price value={price(p.id,s.country,v)}/></div><div className="product-meta"><span>{t(p.collection,p.collection==='Essentials'?'الأساسيات':p.collection==='After Hours'?'بعد الغروب':p.collection==='Ramadan & Eid'?'رمضان والعيد':'تراث معاصر')}</span><div className="swatches">{p.variants.map((c,i)=><button key={c.color} style={{background:c.hex}} className={v===i?'selected':''} aria-label={ar?c.ar:c.color} aria-pressed={v===i} onClick={()=>setV(i)}/>)}</div></div>{p.variants[v].stock===0&&<small>{t('Sold out in this color','نفد هذا اللون')}</small>}</article>;
+}
